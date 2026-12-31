@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Site API · Локальный агент</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f5f2;
+      color: #162d29;
+      font:
+        15px/1.55 "Segoe UI",
+        sans-serif;
+    }
+    header {
+      background: #132f2d;
+      color: #fff;
+    }
+    header > div,
+    main {
+      max-width: 1160px;
+      margin: auto;
+      padding: 20px 28px;
+    }
+    header > div,
+    .row,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header b {
+      letter-spacing: 0.8px;
+      font-size: 20px;
+    }
+    header span {
+      margin-right: auto;
+      color: #b2e4cf;
+    }
+    main {
+      padding-top: 34px;
+    }
+    header button {
+      background: transparent;
+      border: 1px solid #608480;
+      color: white;
+      font-weight: 400;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0 0 13px;
+    }
+    h1 {
+      font-size: 32px;
+      line-height: 1.2;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 19px;
+    }
+    nav {
+      border-bottom: 1px solid #cad6cd;
+      margin: 10px 0 22px;
+      gap: 24px;
+    }
+    button,
+    a,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+    button,
+    select,
+    input,
+    textarea {
+      padding: 10px 14px;
+      border: 1px solid #c7d4cc;
+      border-radius: 9px;
+      background: white;
+      color: inherit;
+      max-width: 100%;
+    }
+    button,
+    a {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover {
+      filter: brightness(0.94);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+    nav button {
+      border: none;
+      border-radius: 0;
+      border-bottom: 3px solid transparent;
+      padding: 14px 0;
+      background: transparent;
+      color: #667771;
+    }
+    nav button.on {
+      border-color: #18755e;
+      color: #17654f;
+    }
+    a {
+      color: #116852;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .cta {
+      background: #146e57;
+      color: white;
+      border-color: #146e57;
+    }
+    .panel,
+    aside {
+      background: white;
+      border: 1px solid #dce3dd;
+      border-radius: 16px;
+      padding: 22px;
+      min-width: 0;
+    }
+    aside {
+      align-self: start;
+    }
+    small,
+    .muted {
+      color: #596e68;
+      font-size: 14px;
+    }
+    .tag {
+      font-size: 13px;
+      background: #e4f3ec;
+      color: #166a51;
+      border-radius: 6px;
+      padding: 5px 10px;
+    }
+    #query,
+    #question {
+      flex: 1;
+      min-width: 170px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 306px;
+      gap: 18px;
+    }
+    label {
+      display: block;
+      margin: 13px 0 5px;
+      font-weight: 600;
+    }
+    #create input:not([type="checkbox"]),
+    textarea {
+      width: 100%;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      margin-top: 14px;
+    }
+    td,
+    th {
+      border-bottom: 1px solid #e7ebe7;
+      padding: 12px 6px;
+      vertical-align: top;
+    }
+    th {
+      color: #536a61;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    td:last-child {
+      font-variant-numeric: tabular-nums;
+    }
+    #scroll {
+      overflow: auto;
+      max-height: 500px;
+    }
+    code,
+    pre {
+      font:
+        14px/1.6 Consolas,
+        monospace;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      background: #f1f5f1;
+      padding: 4px;
+    }
+    #message:not(:empty) {
+      padding: 12px 16px;
+      background: #fff2d7;
+      border-radius: 10px;
+      margin: 0 0 18px;
+    }
+    #answer {
+      white-space: pre-line;
+      margin-top: 20px;
+    }
+    aside a {
+      display: block;
+      margin: 10px 0;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #e2e9e3;
+      margin: 20px 0;
+    }
+    #examples button {
+      font-size: 13px;
+      font-weight: 400;
+      padding: 6px 10px;
+      margin: 10px 4px 0 0;
+    }
+    section[hidden] {
+      display: none;
+    }
+    #source {
+      margin: 12px 0 0;
+    }
+    @media (max-width: 800px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      main,
+      header > div {
+        padding: 16px;
+      }
+      nav {
+        gap: 12px;
+      }
+      h1 {
+        font-size: 26px;
+      }
+      .panel {
+        padding: 14px;
+      }
+    }
+    #origin,
+    #modehint,
+    #timerStatus {
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+    #events article,
+    #changes article {
+      border-bottom: 1px solid #d7e1db;
+      padding: 12px 0;
+      overflow-wrap: anywhere;
+    }
+    #changes {
+      max-height: 340px;
+      overflow: auto;
+      margin-bottom: 16px;
+    }
+    .bad {
+      color: #ac3c26;
+    }
+    .good {
+      color: #146e57;
+    }
+    #events time {
+      font-size: 13px;
+      color: #61726c;
+    }
+    #check select {
+      min-width: 160px;
+    }
+    #pending {
+      background: #faf7ef;
+      padding: 12px;
+      margin-top: 16px;
+      border-radius: 12px;
+    }
+    #check button {
+      font-size: 14px;
+    }
+    #timer:disabled + span {
+      color: #94a39b;
+    }
+  </style>
+  <header>
+    <div>
+      <b>◫ &nbsp;Site API 3</b><span id="model">Локальный агент</span
+      ><button id="stop">Остановить сервер</button>
+    </div>
+  </header>
+  <main>
+    <h1>Источники данных</h1>
+    <p class="muted">Панель можно закрыть. Сверки выполняет локальный сервер, пока он запущен.</p>
+    <nav>
+      <button class="on" data-id="catalog">Каталог</button><button data-id="chat">Спросить о примере</button
+      ><button data-id="check">Проверки и версии</button><button data-id="create">Создать API</button
+      ><button data-id="docs">Для разработчика</button>
+    </nav>
+    <div id="watchInfo" class="muted" style="margin-bottom: 16px"></div>
+    <div id="message" role="status"></div>
+    <div class="layout">
+      <div class="panel">
+        <section id="catalog">
+          <div class="row">
+            <select aria-label="Источник" id="sites"></select
+            ><button class="cta" id="review">Проверить изменения</button
+            ><a id="json" target="_blank">JSON ↗</a>
+          </div>
+          <p id="source" class="muted"></p>
+          <hr />
+          <div class="row">
+            <input type="search" id="query" placeholder="Поиск по названию или разделу" /><span
+              class="tag"
+              id="total"
+            ></span>
+          </div>
+          <div id="scroll">
+            <table>
+              <thead id="cols"></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+        <section id="chat" hidden>
+          <h2>Вопрос по учебному каталогу</h2>
+          <p class="muted">
+            Qwen определяет тему вопроса. Ответ берётся из сохранённых данных. Первый запуск модели может
+            занять до двух минут.
+          </p>
+          <div class="row">
+            <input id="question" maxlength="250" value="Сколько времени занимает оригами?" /><button
+              class="cta"
+              id="ask"
+            >
+              Спросить
+            </button>
+          </div>
+          <div id="examples">
+            <button>Какой адрес мастерской?</button><button>Сколько стоит акварель?</button
+            ><button>Как записаться?</button>
+          </div>
+          <div id="answer"></div>
+        </section>
+        <section id="create" hidden>
+          <h2>Создать локальный API</h2>
+          <p class="muted">
+            Укажите открытую страницу, которую разрешено обрабатывать. Выберите шаблон вручную или поручите
+            выбор локальной модели Qwen. Для страниц с JavaScript предусмотрен экспериментальный режим
+            Playwright. Не используйте закрытые страницы.
+          </p>
+          <label for="url">Адрес страницы</label><input id="url" value="https://example.org/" /><label
+            for="key"
+            >Имя в адресе API</label
+          ><input id="key" maxlength="40" value="services" placeholder="Например, catalog" /><label for="task"
+            >Что извлечь</label
+          ><input id="task" maxlength="220" value="Получить все услуги и их длительность" />
+          <label for="kind">Шаблон извлечения</label
+          ><select id="kind">
+            <option value="catalog">Каталог с названиями и длительностью</option>
+            <option value="table0">Первая таблица</option>
+            <option value="cards">Карточки article</option>
+            <option value="lists">Элементы списка</option>
+            <option value="headings">Заголовки</option>
+            <option value="">Автоматически · Qwen или сохранённое правило</option>
+          </select>
+          <label for="how">Как получить страницу</label
+          ><select id="how"></select>
+          <label
+            ><input type="checkbox" id="reuse" checked /> В автоматическом режиме повторять правило для того
+            же адреса и задачи</label
+          >
+          <div id="importCreate"></div>
+          <hr />
+          <button class="cta" id="build">Создать API по заданию</button>
+        </section>
+        <section id="check" hidden>
+          <h2>Проверки и версии</h2>
+          <div class="row">
+            <select id="target" aria-label="Ресурс для проверки"></select
+            ><button id="repeat">Повторить настройку</button>
+          </div>
+          <p id="origin" class="muted"></p>
+          <label for="mode">С чем сравнить сохранённые данные</label>
+          <div class="row">
+            <select id="mode"></select
+            ><button class="cta" id="verify">Проверить</button>
+          </div>
+          <p id="modehint" class="muted"></p>
+          <div id="importCheck"></div>
+          <hr />
+          <h2>Фоновая проверка</h2>
+          <div class="row">
+            <select id="period" aria-label="Интервал проверки">
+              <option value="15">15 минут</option>
+              <option value="30" selected>30 минут</option>
+              <option value="60">1 час</option>
+              <option value="180">3 часа</option>
+              <option value="360">6 часов</option>
+              <option value="1440">Сутки</option></select
+            ><button class="cta" id="saveTimer">Включить</button
+            ><button id="disableTimer" hidden>Выключить</button>
+          </div>
+          <p class="muted">
+            Расписание использует выбранный выше источник. Изменение интервала начнёт новую проверку.
+          </p>
+          <p id="timerStatus" style="white-space: pre-line"></p>
+          <div id="pending" hidden>
+            <hr />
+            <h2>Изменения для проверки</h2>
+            <p id="delta"></p>
+            <div id="changes"></div>
+            <div class="row">
+              <button id="accept" class="cta">Принять изменения</button><button id="reject">Отклонить</button>
+            </div>
+          </div>
+          <hr />
+          <div class="row">
+            <h2>Журнал</h2>
+            <button id="undo" hidden>Вернуть предыдущую версию</button>
+          </div>
+          <div id="events"></div>
+        </section>
+        <section id="docs" hidden>
+          <h2>Локальный REST API</h2>
+          <p>Базовый адрес <code>http://127.0.0.1:8765</code></p>
+          <p>
+            Запросы GET возвращают JSON. Для поиска передайте часть названия в параметре q. Пустая цена
+            означает отсутствие данных.
+          </p>
+          <div id="paths"></div>
+          <hr />
+          <a href="/openapi.json" target="_blank">Спецификация OpenAPI ↗</a>
+        </section>
+      </div>
+      <aside>
+        <h2>Первый запуск</h2>
+        <p>В примере 40 вымышленных занятий. Найдите «оригами» или проверьте изменения по файлу примера.</p>
+        <hr />
+        <h2>Аудио в текст</h2>
+        <p>
+          Откройте <code>Audio.cmd</code> для расшифровки речи на этом компьютере. Файлы и текст остаются вне
+          веб-панели.
+        </p>
+        <hr />
+        <p class="muted">
+          Для учебного каталога модель не нужна. Вопросы по нему и автоматический выбор нового шаблона требуют
+          локальной модели.
+        </p>
+      </aside>
+    </div>
+  </main>
+  <script nonce="@TOKEN@">
+    const el = (id) => document.getElementById(id),
+      msg = (s) => (el("message").textContent = s);
+    let profiles = [],
+      ticket = 0;
+    async function api(path, body) {
+      let r = await fetch(
+        path,
+        body
+          ? {
+              method: "POST",
+              headers: { "X-Local": "@TOKEN@", "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            }
+          : {},
+      );
+      let v = await r.json();
+      if (!r.ok) throw Error(v.error || "Ошибка запроса");
+      return v;
+    }
+    function link(to, label, box) {
+      let a = document.createElement("a");
+      a.href = to;
+      a.target = "_blank";
+      a.rel = "noreferrer";
+      a.textContent = label;
+      box.append(a);
+    }
+    function page(id) {
+      for (let b of document.querySelectorAll("nav button")) {
+        b.classList.toggle("on", id === b.dataset.id);
+        el(b.dataset.id).hidden = id !== b.dataset.id;
+      }
+      msg("");
+    }
+    for (let b of document.querySelectorAll("nav button")) b.onclick = () => page(b.dataset.id);
+    const names = {
+      name: "Название",
+      minutes: "Минуты",
+      category: "Раздел",
+      detail: "Описание",
+      price: "Цена",
+      fields: "Поля",
+    };
+    function row(parent, tag, values) {
+      let tr = document.createElement("tr");
+      for (let v of values) {
+        let td = document.createElement(tag);
+        td.textContent = typeof v === "object" && v ? JSON.stringify(v) : (v ?? "—");
+        tr.append(td);
+      }
+      el(parent).append(tr);
+    }
+    async function show() {
+      let n = ++ticket,
+        k = el("sites").value,
+        p = profiles.find((x) => x.id === k);
+      let path = "/api/" + k + "/items?q=" + encodeURIComponent(el("query").value);
+      let v = await api(path);
+      if (n !== ticket) return;
+      el("json").href = path;
+      el("source").textContent = v.source + " · " + new URL(v.url).hostname + " · " + p.rule;
+      el("total").textContent = v.count + " из " + p.count;
+      let keys = k === "sample" ? ["name", "category", "minutes"] : p.plan.fields;
+      el("cols").replaceChildren();
+      el("rows").replaceChildren();
+      row(
+        "cols",
+        "th",
+        keys.map((k) => names[k] || k),
+      );
+      for (let x of v.data)
+        row(
+          "rows",
+          "td",
+          keys.map((k) => x[k]),
+        );
+    }
+    async function load(id = "sample") {
+      profiles = await api("/api/sites");
+      el("sites").replaceChildren(
+        ...profiles.map(
+          (p) => new Option(p.id === "sample" ? "Мастерские · пример" : p.id + " · " + p.plan.kind, p.id),
+        ),
+      );
+      el("sites").value = id;
+      el("target").replaceChildren(...profiles.map((p) => new Option(p.id, p.id)));
+      el("target").value = id;
+      el("query").value = "";
+      await show();
+      el("paths").replaceChildren();
+      for (let p of Object.keys((await api("/openapi.json")).paths)) {
+        let d = document.createElement("p");
+        link(p, "GET " + p, d);
+        el("paths").append(d);
+      }
+    }
+    function action(id, fn) {
+      el(id).onclick = async () => {
+        el(id).disabled = true;
+        msg("Выполняется…");
+        try {
+          await fn();
+        } catch (e) {
+          msg(e.message);
+        } finally {
+          el(id).disabled = false;
+        }
+      };
+    }
+    el("sites").onchange = () => {
+      el("query").value = "";
+      el("target").value = el("sites").value;
+      show();
+    };
+    el("query").oninput = show;
+    action("ask", async () => {
+      el("answer").replaceChildren();
+      let v = await api("/ask", { question: el("question").value });
+      msg("");
+      el("answer").textContent =
+        v.answer +
+        "\n" +
+        (v.items || []).map((x) => x.category + " · " + x.name + " — " + x.duration).join("\n") +
+        "\n\n" +
+        v.source +
+        "\n";
+      link(v.url, "Открыть источник ↗", el("answer"));
+    });
+    el("question").onkeydown = (e) => {
+      if (e.key === "Enter") el("ask").click();
+    };
+    for (let b of document.querySelectorAll("#examples button"))
+      b.onclick = () => {
+        el("question").value = b.textContent;
+        el("ask").click();
+      };
+    action("stop", async () => {
+      await api("/stop", {});
+      document.querySelector("main").textContent = "Агент остановлен. Для запуска откройте Start.cmd.";
+      el("stop").remove();
+    });
+    api("/api/health").then(
+      (x) => (el("model").textContent = x.model_files ? "●  Qwen3 4B  /  локально" : "Ручной выбор шаблона"),
+    );
+    load().catch((e) => msg(e.message));
+  </script>
+  <script nonce="@TOKEN@" src="/monitor.js"></script>
+</html>

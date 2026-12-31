@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><title>Site API · Приём снимка</title>
+  <style>
+    body {
+      max-width: 720px;
+      margin: 6vh auto;
+      padding: 24px;
+      font:
+        16px/1.5 Segoe UI,
+        sans-serif;
+      background: #f4f5f2;
+      color: #142f29;
+    }
+    button,
+    a {
+      font: inherit;
+      color: #136955;
+    }
+    button,
+    textarea {
+      border: 1px solid #acbcad;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    button {
+      background: #136955;
+      color: white;
+      cursor: pointer;
+    }
+    textarea {
+      display: block;
+      width: 95%;
+      margin: 12px 0;
+    }
+    #out {
+      font-weight: bold;
+    }
+  </style>
+  <a href="/">← Site API 3</a>
+  <h1>Сверка с учебным каталогом</h1>
+  <p id="state">Проверяю состояние сервера…</p>
+  <form hidden>
+    <label>Снимок каталога в JSON<textarea rows="8" required maxlength="200000"></textarea></label>
+    <button>Сверить с каталогом</button>
+  </form>
+  <p role="status" id="out"></p>
+  <p>При расхождениях откройте «Проверки и версии». Публикация и автоматическая замена каталога отключены.</p>
+  <script nonce="@TOKEN@">
+    const form = document.querySelector("form"),
+      statusLine = document.getElementById("state"),
+      out = document.getElementById("out");
+    fetch("/api/watch")
+      .then((r) => r.json())
+      .then((v) => {
+        const j = v.jobs.sample;
+        if (!v.running || !j || j.mode === "copy") {
+          statusLine.textContent = "Сетевой мониторинг отключён.";
+          return;
+        }
+        if (j.review) {
+          statusLine.textContent = "Есть изменения для просмотра.";
+          return;
+        }
+        statusLine.textContent = "Готов к сверке. Источник — https://example.org/";
+        form.hidden = false;
+      })
+      .catch(() => (statusLine.textContent = "Сервер недоступен."));
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const button = form.querySelector("button");
+      button.disabled = true;
+      try {
+        let payload = form.querySelector("textarea").value;
+        JSON.parse(payload);
+        const res = await fetch("/receive", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Local": "@TOKEN@" },
+          body: JSON.stringify({ payload }),
+        });
+        const v = await res.json();
+        out.textContent = v.error || v.message;
+        if (res.ok) form.hidden = true;
+      } catch (e) {
+        out.textContent = "Ошибка сверки. Проверьте JSON и состояние сервера.";
+      } finally {
+        button.disabled = false;
+      }
+    };
+  </script>
+</html>
